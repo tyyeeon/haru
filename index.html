@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하루</title>
+<meta name="theme-color" content="#dfe9d4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17231d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하루">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">YOUR DAILY SPACE</p>
+    <h1>하루<span aria-hidden="true">✦</span></h1>
+  </div>
+  <button class="icon-btn" id="btn-settings" aria-label="설정">⋯</button>
+</header>
+
+<nav class="week" id="week" aria-label="날짜 고르기"></nav>
+
+<main>
+  <section id="view-day">
+    <h2 class="day-title" id="day-title"></h2>
+    <div class="card">
+      <h3>일정</h3>
+      <ul class="list" id="list-events"></ul>
+      <p class="empty" id="empty-events">일정이 없어요.</p>
+    </div>
+    <div class="card">
+      <h3>할 일</h3>
+      <ul class="list" id="list-todos"></ul>
+      <p class="empty" id="empty-todos">할 일이 없어요.</p>
+    </div>
+  </section>
+
+  <section id="view-todo" hidden>
+    <div class="card">
+      <h3>날짜 없는 할 일</h3>
+      <ul class="list" id="list-undated"></ul>
+      <p class="empty" id="empty-undated">없어요.</p>
+    </div>
+    <div class="card">
+      <h3>날짜 있는 할 일 (안 끝난 것)</h3>
+      <ul class="list" id="list-dated"></ul>
+      <p class="empty" id="empty-dated">없어요.</p>
+    </div>
+    <div class="card">
+      <h3>끝낸 할 일</h3>
+      <ul class="list" id="list-done"></ul>
+      <p class="empty" id="empty-done">없어요.</p>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="btn-add" aria-label="추가">＋</button>
+
+<nav class="tabs" aria-label="화면">
+  <button class="tab on" data-view="day">하루</button>
+  <button class="tab" data-view="todo">할 일</button>
+</nav>
+
+<dialog id="dlg-item">
+  <form method="dialog" id="form-item">
+    <h3 id="dlg-title">추가</h3>
+    <div class="seg" role="radiogroup" aria-label="종류">
+      <label><input type="radio" name="type" value="event" checked><span>일정</span></label>
+      <label><input type="radio" name="type" value="todo"><span>할 일</span></label>
+    </div>
+    <label class="field">제목<input name="title" required autocomplete="off"></label>
+    <div class="row">
+      <label class="field">날짜<input type="date" name="date"></label>
+      <label class="field" id="field-time">시간<input type="time" name="time"></label>
+    </div>
+    <label class="field">메모<textarea name="memo" rows="2"></textarea></label>
+    <div class="actions">
+      <button type="button" class="ghost danger" id="btn-delete" hidden>삭제</button>
+      <span class="grow"></span>
+      <button type="button" class="ghost" id="btn-cancel">취소</button>
+      <button type="submit" class="primary" value="save">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog">
+    <h3>설정</h3>
+    <p class="note">지금은 이 폰 안에만 저장돼요. 구글 시트 「일정표」 연결은 아직 안 붙였어요.</p>
+    <div class="stack">
+      <button type="button" class="ghost" id="btn-export">백업 파일 받기</button>
+      <label class="ghost file">백업 파일 불러오기<input type="file" id="inp-import" accept="application/json"></label>
+      <button type="button" class="ghost" id="btn-theme">화면: 자동</button>
+    </div>
+    <div class="actions"><span class="grow"></span><button class="primary" value="close">닫기</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
