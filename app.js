@@ -4,6 +4,10 @@
   const THEME_KEY = 'haru.theme';
   const $ = (s) => document.querySelector(s);
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const SKIN_KEY = 'haru.skin', NAMES_KEY = 'haru.projectNames';
+  // 아이콘 9개(녹색·달빛). 이름은 11/14 프로젝트 목록 순서로 넣은 기본값이고, 프로젝트 화면에서 바꿀 수 있다.
+  const DEFAULT_NAMES = ['관제탑', '개인', '하버뷰', '첫눈반', '첫마디', '전자책', '영상', '자잘한 앱', '구직'];
+  const PIDS = DEFAULT_NAMES.map((_, i) => 'p' + String(i + 1).padStart(2, '0'));
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -19,6 +23,12 @@
   const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const todayIso = () => iso(new Date());
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  let names = store.get(NAMES_KEY, {}) || {};
+  let skin = store.get(SKIN_KEY, 'green');
+  const pName = (id) => names[id] || DEFAULT_NAMES[PIDS.indexOf(id)] || '';
+  const pIcon = (id) => `icons/p/p-${id.slice(1)}-${skin}.webp`;
+  let openProject = null;
 
   let selected = todayIso();
   let view = 'day';
@@ -76,7 +86,17 @@
     const meta = [];
     if (showDate && x.date) { const d = parse(x.date); meta.push(`${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`); }
     if (x.memo) meta.push(x.memo);
-    if (meta.length) { const m = document.createElement('span'); m.className = 'm'; m.textContent = meta.join(' · '); body.append(m); }
+    if (meta.length || x.project) {
+      const m = document.createElement('span'); m.className = 'm';
+      if (x.project && PIDS.includes(x.project)) {
+        const tg = document.createElement('span'); tg.className = 'tag-p';
+        const im = document.createElement('img'); im.src = pIcon(x.project); im.alt = '';
+        tg.append(im, document.createTextNode(pName(x.project)));
+        m.append(tg); if (meta.length) m.append(document.createTextNode(' · '));
+      }
+      m.append(document.createTextNode(meta.join(' · ')));
+      body.append(m);
+    }
     body.onclick = () => openItem(x);
     li.append(body);
     return li;
@@ -98,6 +118,9 @@
     fill('#list-undated', '#empty-undated', items.filter((x) => x.type === 'todo' && !x.date && !x.done).sort((a, b) => a.created - b.created));
     fill('#list-dated', '#empty-dated', items.filter((x) => x.type === 'todo' && x.date && !x.done).sort((a, b) => a.date.localeCompare(b.date)), true);
     fill('#list-done', '#empty-done', items.filter((x) => x.type === 'todo' && x.done).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 30), true);
+    renderProjects();
+    if (openProject) renderProjectDialog();
+    $('#view-proj').hidden = view !== 'proj';
     $('#view-day').hidden = view !== 'day';
     $('#view-todo').hidden = view !== 'todo';
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
@@ -115,6 +138,8 @@
     form.date.value = x ? (x.date || '') : (view === 'todo' ? '' : selected);
     form.time.value = x ? (x.time || '') : '';
     form.memo.value = x ? (x.memo || '') : '';
+    fillProjectSelect();
+    form.project.value = x ? (x.project || '') : (openProject || '');
     $('#btn-delete').hidden = !x;
     syncTimeField();
     dlg.showModal();
@@ -124,7 +149,7 @@
     const title = form.title.value.trim();
     if (!title) { e.preventDefault(); return; }
     const type = form.type.value;
-    const data = { type, title, date: form.date.value, time: type === 'event' ? form.time.value : '', memo: form.memo.value.trim(), updated: Date.now() };
+    const data = { type, title, date: form.date.value, time: type === 'event' ? form.time.value : '', memo: form.memo.value.trim(), project: form.project.value, updated: Date.now() };
     if (type === 'event' && !data.date) { e.preventDefault(); toast('일정은 날짜가 있어야 해요'); return; }
     if (editingId) Object.assign(items.find((x) => x.id === editingId), data);
     else items.push({ id: uid(), created: Date.now(), done: false, ...data });
@@ -139,6 +164,43 @@
   };
   $('#btn-add').onclick = () => openItem(null);
   document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => { view = b.dataset.view; render(); }));
+
+  // ---- 프로젝트
+  function fillProjectSelect() {
+    const sel = $('#sel-project'); sel.innerHTML = '';
+    sel.append(new Option('없음', ''));
+    PIDS.forEach((id) => sel.append(new Option(pName(id), id)));
+  }
+  const openCount = (id) => items.filter((x) => x.project === id && x.type === 'todo' && !x.done).length;
+  function renderProjects() {
+    const g = $('#proj-grid'); g.innerHTML = '';
+    PIDS.forEach((id) => {
+      const b = document.createElement('button'); b.className = 'proj';
+      const n = openCount(id);
+      b.setAttribute('aria-label', `${pName(id)}, 할 일 ${n}개`);
+      const im = document.createElement('img'); im.src = pIcon(id); im.alt = ''; im.loading = 'lazy';
+      const t = document.createElement('b'); t.textContent = pName(id);
+      const c = document.createElement('small'); c.textContent = n ? `할 일 ${n}` : '·';
+      b.append(im, t, c);
+      b.onclick = () => { openProject = id; renderProjectDialog(); $('#dlg-proj').showModal(); };
+      g.append(b);
+    });
+  }
+  function renderProjectDialog() {
+    const id = openProject;
+    $('#pj-icon').src = pIcon(id); $('#pj-title').textContent = pName(id);
+    if (document.activeElement !== $('#pj-name')) $('#pj-name').value = pName(id);
+    const t = todayIso();
+    fill('#pj-todos', '#pj-todos-empty', items.filter((x) => x.project === id && x.type === 'todo' && !x.done).sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || a.created - b.created), true);
+    fill('#pj-events', '#pj-events-empty', items.filter((x) => x.project === id && x.type === 'event' && x.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 20), true);
+  }
+  $('#pj-name').addEventListener('change', (e) => {
+    const v = e.target.value.trim(), id = openProject;
+    if (!v || v === DEFAULT_NAMES[PIDS.indexOf(id)]) delete names[id]; else names[id] = v;
+    store.set(NAMES_KEY, names); render();
+  });
+  $('#dlg-proj').addEventListener('close', () => { openProject = null; });
+  $('#pj-add').onclick = () => { const id = openProject; openItem(null); form.type.value = 'todo'; form.date.value = ''; form.project.value = id; syncTimeField(); };
 
   // ---- 설정: 백업·테마
   const sdlg = $('#dlg-settings');
@@ -172,6 +234,14 @@
   }
   $('#btn-theme').onclick = () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; store.set(THEME_KEY, theme); applyTheme(); };
 
+  const skinLabel = { green: '녹색 유리', moon: '달빛 유리' };
+  function applySkin() {
+    document.documentElement.dataset.skin = skin;
+    $('#btn-skin').textContent = '테마: ' + skinLabel[skin];
+    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = skin === 'moon' ? '#e2e4f6' : '#dfe9d4';
+  }
+  $('#btn-skin').onclick = () => { skin = skin === 'green' ? 'moon' : 'green'; store.set(SKIN_KEY, skin); applySkin(); render(); };
+
   let tt;
   function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 1800); }
 
@@ -179,6 +249,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
   applyTheme();
+  applySkin();
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

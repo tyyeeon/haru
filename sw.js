@@ -1,5 +1,5 @@
 // 오프라인에서도 열리게: 앱 파일만 담아 두고, 새 판이 있으면 그걸 먼저 쓴다.
-const CACHE = 'haru-v1';
+const CACHE = 'haru-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

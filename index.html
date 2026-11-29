@@ -41,6 +41,10 @@
     </div>
   </section>
 
+  <section id="view-proj" hidden>
+    <div class="proj-grid" id="proj-grid"></div>
+  </section>
+
   <section id="view-todo" hidden>
     <div class="card">
       <h3>날짜 없는 할 일</h3>
@@ -64,6 +68,7 @@
 
 <nav class="tabs" aria-label="화면">
   <button class="tab on" data-view="day">하루</button>
+  <button class="tab" data-view="proj">프로젝트</button>
   <button class="tab" data-view="todo">할 일</button>
 </nav>
 
@@ -79,6 +84,7 @@
       <label class="field">날짜<input type="date" name="date"></label>
       <label class="field" id="field-time">시간<input type="time" name="time"></label>
     </div>
+    <label class="field">프로젝트<select name="project" id="sel-project"></select></label>
     <label class="field">메모<textarea name="memo" rows="2"></textarea></label>
     <div class="actions">
       <button type="button" class="ghost danger" id="btn-delete" hidden>삭제</button>
@@ -96,9 +102,24 @@
     <div class="stack">
       <button type="button" class="ghost" id="btn-export">백업 파일 받기</button>
       <label class="ghost file">백업 파일 불러오기<input type="file" id="inp-import" accept="application/json"></label>
+      <button type="button" class="ghost" id="btn-skin">테마: 녹색 유리</button>
       <button type="button" class="ghost" id="btn-theme">화면: 자동</button>
     </div>
     <div class="actions"><span class="grow"></span><button class="primary" value="close">닫기</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-proj">
+  <form method="dialog">
+    <div class="proj-head"><img id="pj-icon" alt="" width="56" height="56"><h3 id="pj-title"></h3></div>
+    <label class="field">이름<input id="pj-name" autocomplete="off"></label>
+    <h4 class="sub">할 일 (안 끝난 것)</h4>
+    <ul class="list" id="pj-todos"></ul>
+    <p class="empty" id="pj-todos-empty">없어요.</p>
+    <h4 class="sub">다가오는 일정</h4>
+    <ul class="list" id="pj-events"></ul>
+    <p class="empty" id="pj-events-empty">없어요.</p>
+    <div class="actions"><button type="button" class="ghost" id="pj-add">＋ 할 일</button><span class="grow"></span><button class="primary" value="close" autofocus>닫기</button></div>
   </form>
 </dialog>
 
