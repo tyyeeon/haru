@@ -27,7 +27,7 @@
   let names = store.get(NAMES_KEY, {}) || {};
   let skin = store.get(SKIN_KEY, 'green');
   const pName = (id) => names[id] || DEFAULT_NAMES[PIDS.indexOf(id)] || '';
-  const pIcon = (id) => `icons/p/p-${id.slice(1)}-${skin}.webp`;
+  const pIcon = (id) => `icons/p/p-${id.slice(1)}-${skin}.png`;
   let openProject = null;
 
   let selected = todayIso();
