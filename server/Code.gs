@@ -48,6 +48,10 @@ function makeLink() {
   sh.clear();
   sh.getRange('A1').setValue('하루 새 기기 링크 — 하루 앱의 「일정표에 연결하기」에 붙여 넣기. 남에게 보내지 말 것.');
   sh.getRange('A2').setValue(link);
+  sh.getRange('A4').setValue('따로 넣을 때 ① 웹 앱 주소 (「일정표에 연결하기」 첫 칸에 이것만 붙여 넣기)');
+  sh.getRange('A5').setValue(api);
+  sh.getRange('A7').setValue('따로 넣을 때 ② 연결 키 (두 번째 칸에 붙여 넣기)');
+  sh.getRange('A8').setNumberFormat('@').setValue(k);
   sh.setColumnWidth(1, 900);
   return '연결 탭에 링크를 적었어요.';
 }
