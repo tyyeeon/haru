@@ -10,6 +10,8 @@
 var APP_URL = 'https://tyyeeon.github.io/haru/';
 // 스프레드시트에 붙은 스크립트면 비워 둔다. 따로 만든 스크립트면 일정표 ID를 넣는다.
 var SHEET_ID = '';
+// 웹 앱 주소(…/exec). 배포 관리에서 복사해 넣는다. 비면 getUrl()로 찾아본다.
+var WEBAPP_URL = '';
 function book_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive(); }
 var EV = '일정', PJ = '프로젝트', LINK = '연결';
 var COLS = ['id', 'version', 'title', 'type', 'group', 'date', 'time', 'end', 'allDay', 'place', 'note', 'status', 'updated'];
@@ -37,7 +39,7 @@ function setup() {
 /** 웹 앱으로 배포한 뒤 한 번: 「연결」 탭에 새 기기 링크를 적는다. */
 function makeLink() {
   setup();
-  var api = ScriptApp.getService().getUrl();
+  var api = WEBAPP_URL || ScriptApp.getService().getUrl();
   if (!api || !/\/exec$/.test(api)) throw new Error('먼저 웹 앱으로 배포해 주세요. (배포 → 새 배포 → 웹 앱)');
   var k = PropertiesService.getScriptProperties().getProperty('API_KEY');
   var link = APP_URL + '#api=' + encodeURIComponent(api) + '&k=' + encodeURIComponent(k);
