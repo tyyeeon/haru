@@ -8,13 +8,16 @@
  */
 
 var APP_URL = 'https://tyyeeon.github.io/haru/';
+// 스프레드시트에 붙은 스크립트면 비워 둔다. 따로 만든 스크립트면 일정표 ID를 넣는다.
+var SHEET_ID = '';
+function book_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive(); }
 var EV = '일정', PJ = '프로젝트', LINK = '연결';
 var COLS = ['id', 'version', 'title', 'type', 'group', 'date', 'time', 'end', 'allDay', 'place', 'note', 'status', 'updated'];
 var STATUSES = ['예정', '완료', '취소', '삭제'];
 
 /** 처음 한 번: 탭과 연결 키를 만든다. 이미 있으면 그대로 둔다. */
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = book_();
   var ev = ss.getSheetByName(EV) || ss.insertSheet(EV);
   if (ev.getLastRow() === 0) ev.appendRow(COLS);
   ev.getRange(1, 1, ev.getMaxRows(), COLS.length).setNumberFormat('@');
@@ -38,7 +41,7 @@ function makeLink() {
   if (!api || !/\/exec$/.test(api)) throw new Error('먼저 웹 앱으로 배포해 주세요. (배포 → 새 배포 → 웹 앱)');
   var k = PropertiesService.getScriptProperties().getProperty('API_KEY');
   var link = APP_URL + '#api=' + encodeURIComponent(api) + '&k=' + encodeURIComponent(k);
-  var ss = SpreadsheetApp.getActive();
+  var ss = book_();
   var sh = ss.getSheetByName(LINK) || ss.insertSheet(LINK);
   sh.clear();
   sh.getRange('A1').setValue('하루 새 기기 링크 — 하루 앱의 「일정표에 연결하기」에 붙여 넣기. 남에게 보내지 말 것.');
@@ -69,8 +72,8 @@ function doPost(e) {
 
 /* ---------- 데이터 ---------- */
 function sheet_() {
-  var sh = SpreadsheetApp.getActive().getSheetByName(EV);
-  if (!sh) { setup(); sh = SpreadsheetApp.getActive().getSheetByName(EV); }
+  var sh = book_().getSheetByName(EV);
+  if (!sh) { setup(); sh = book_().getSheetByName(EV); }
   return sh;
 }
 
@@ -94,7 +97,7 @@ function toItem_(r) {
 
 function getHaruState() {
   var items = rows_().filter(function (r) { return r[0]; }).map(toItem_);
-  var pj = SpreadsheetApp.getActive().getSheetByName(PJ);
+  var pj = book_().getSheetByName(PJ);
   var projects = pj && pj.getLastRow() > 0 ? pj.getRange(1, 1, pj.getLastRow(), Math.max(1, pj.getLastColumn())).getDisplayValues() : [];
   return { items: items, projects: projects, syncedAt: new Date().toISOString() };
 }
